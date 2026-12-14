@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+/*
+ * Design system — "Paper & Night"
+ * Two dedicated palettes rather than an inversion:
+ *  · Paper (light): warm editorial paper, ink-black type, vermilion accent, soft printed shadows.
+ *  · Night (dark): warm graphite (not blue-black), cream type, ember accent, glow instead of shadow.
+ * Components only ever use the semantic tokens below.
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-bg: #f2eee6;
+  --color-bg-2: #e9e4d9;
+  --color-surface: #fbf9f4;
+  --color-surface-2: #f6f2ea;
+  --color-fg: #16130f;
+  --color-fg-2: #38332c;
+  --color-muted: #675f55;
+  --color-faint: #958d81;
+  --color-line: rgb(22 19 15 / 0.1);
+  --color-line-strong: rgb(22 19 15 / 0.2);
+  --color-accent: #b53c0c;
+  --color-accent-bright: #ea5a1f;
+  --color-accent-ink: #fff8f1;
+  --color-accent-soft: rgb(181 60 12 / 0.08);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 48s linear infinite;
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+}
+
+:root {
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(22 19 15 / 0.04), 0 12px 32px -12px rgb(22 19 15 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(22 19 15 / 0.05), 0 30px 60px -24px rgb(22 19 15 / 0.28);
+  --disc-from: #f08a4b;
+  --disc-to: #c2410c;
+  --grain-opacity: 0.05;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0f0e0c;
+  --color-bg-2: #151411;
+  --color-surface: #1a1915;
+  --color-surface-2: #201e1a;
+  --color-fg: #f1ece3;
+  --color-fg-2: #d2cbbf;
+  --color-muted: #a09a8e;
+  --color-faint: #6f695f;
+  --color-line: rgb(241 236 227 / 0.09);
+  --color-line-strong: rgb(241 236 227 / 0.19);
+  --color-accent: #ff7a45;
+  --color-accent-bright: #ff9466;
+  --color-accent-ink: #170b05;
+  --color-accent-soft: rgb(255 122 69 / 0.1);
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 40px -24px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 40px 80px -30px rgb(0 0 0 / 0.85);
+  --disc-from: #ff8a52;
+  --disc-to: #9c2f08;
+  --grain-opacity: 0.045;
+  color-scheme: dark;
+}
+
+/* Smooth colour cross-fade only while the theme is switching (not on every hover). */
+.theme-anim,
+.theme-anim *,
+.theme-anim *::before,
+.theme-anim *::after {
+  transition: background-color 0.45s var(--ease-out-expo), color 0.45s var(--ease-out-expo),
+    border-color 0.45s var(--ease-out-expo), fill 0.45s var(--ease-out-expo), stroke 0.45s var(--ease-out-expo) !important;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    letter-spacing: -0.006em;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    font-family: var(--font-display);
+  }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  /* Printed-paper grain over everything — static and GPU-cheap. */
+  .grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .shell {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) { .shell { padding-inline: 2.5rem; } }
+  @media (min-width: 1280px) { .shell { padding-inline: 3.5rem; } }
+
+  /* Display type: Bricolage Grotesque with optical sizing. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-optical-sizing: auto;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  .serif-accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  /* Small editorial label: "(03) Selected work". */
+  .label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--color-muted);
+  }
+  .label-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-accent);
+  }
+
+  .lead {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+  @media (min-width: 768px) { .lead { font-size: 1.15rem; } }
+
+  .panel {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .rule { border-color: var(--color-line); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border-radius: 999px;
+    padding: 0.85rem 1.4rem;
+    font-size: 0.93rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: transform 0.4s var(--ease-out-expo), background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.4s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-accent) 70%, transparent);
+  }
+  .btn-primary:hover { background: var(--color-accent-bright); transform: translateY(-2px); }
+  .btn-ink {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  .btn-ink:hover { transform: translateY(-2px); }
+  .btn-ghost {
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-fg);
+  }
+  .btn-ghost:hover { border-color: var(--color-fg); }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    color: var(--color-fg-2);
+    white-space: nowrap;
+  }
+
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+  .link-line:hover,
+  .group:hover .link-line { background-size: 100% 1px; }
+
+  /* Fine dotted texture used behind diagrams and plates. */
+  .dots {
+    background-image: radial-gradient(var(--color-line-strong) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .field {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--color-line-strong);
+    background: transparent;
+    padding: 0.85rem 0;
+    color: var(--color-fg);
+    font-size: 1.05rem;
+    transition: border-color 0.3s;
+  }
+  .field::placeholder { color: var(--color-faint); }
+  .field:focus { outline: none; border-color: var(--color-accent); }
+}
+
+@keyframes dash {
+  to { stroke-dashoffset: -32; }
+}

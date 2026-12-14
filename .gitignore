@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+dist
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+.vercel
+.DS_Store
+*.log
+
+# local-only
+/deployment/*.zip
+/.claude/
