@@ -43,7 +43,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative isolate overflow-hidden border-t border-line py-28 md:py-40">
+    <section id="contact" aria-labelledby="contact-title" className="relative isolate overflow-hidden border-t border-line section">
       <div
         aria-hidden
         className="pointer-events-none absolute -bottom-1/2 left-1/2 -z-10 aspect-square w-[70rem] max-w-[180vw] -translate-x-1/2 rounded-full blur-3xl"

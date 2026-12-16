@@ -15,7 +15,7 @@ const facts = [
 
 export function About() {
   return (
-    <section id="about" aria-labelledby="about-title" className="relative py-28 md:py-40">
+    <section id="about" aria-labelledby="about-title" className="relative section">
       <div className="shell">
         <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12">
           <Reveal className="lg:col-span-3">
@@ -35,9 +35,9 @@ export function About() {
           </div>
         </div>
 
-        <div className="mt-20 grid gap-x-10 gap-y-14 md:mt-28 lg:grid-cols-12">
+        <div className="mt-12 grid gap-x-10 gap-y-14 md:mt-16 lg:grid-cols-12">
           {/* Portrait plate */}
-          <Reveal className="lg:col-span-4">
+          <Reveal className="w-full max-w-[20rem] sm:max-w-[24rem] lg:col-span-4 lg:max-w-none">
             <figure className="relative">
               <div className="relative overflow-hidden rounded-[1.75rem] bg-bg-2 shadow-[var(--shadow-lift)]">
                 <Image
@@ -88,7 +88,7 @@ export function About() {
         </div>
 
         {/* Principles */}
-        <div className="mt-24 md:mt-32">
+        <div className="mt-14 md:mt-20">
           <Reveal>
             <p className="label mb-8">How I work</p>
           </Reveal>

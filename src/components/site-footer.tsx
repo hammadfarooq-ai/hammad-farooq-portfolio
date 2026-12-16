@@ -41,6 +41,11 @@ export function SiteFooter({ home = true }: { home?: boolean }) {
                 </a>
               </li>
             ))}
+            <li>
+              <Link href="/certifications/" className="text-fg-2 hover:text-accent">
+                All certificates
+              </Link>
+            </li>
           </ul>
         </nav>
 

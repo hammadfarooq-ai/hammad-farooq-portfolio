@@ -149,6 +149,12 @@
   @media (min-width: 768px) { .shell { padding-inline: 2.5rem; } }
   @media (min-width: 1280px) { .shell { padding-inline: 3.5rem; } }
 
+  /* Vertical rhythm shared by every home-page section. */
+  .section {
+    padding-block: 4.5rem;
+  }
+  @media (min-width: 768px) { .section { padding-block: 6.5rem; } }
+
   /* Display type: Bricolage Grotesque with optical sizing. */
   .display {
     font-family: var(--font-display);

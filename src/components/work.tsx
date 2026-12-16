@@ -9,7 +9,7 @@ import { SectionHead } from "./section-head";
 
 export function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="relative border-t border-line py-28 md:py-40">
+    <section id="work" aria-labelledby="work-title" className="relative border-t border-line section">
       <div className="shell">
         <SectionHead
           num="03"
@@ -24,36 +24,17 @@ export function Work() {
           aside={<p className="text-sm text-muted">{projects.length} projects · {featuredProjects.length} featured</p>}
         />
 
-        <div className="mt-16 md:mt-24">
+        <ul className="mt-10 grid gap-x-8 gap-y-14 md:mt-14 lg:grid-cols-2">
           {featuredProjects.map((p, i) => {
             const idx = projects.findIndex((x) => x.slug === p.slug);
-            const flip = i % 2 === 1;
             return (
-              <article key={p.slug} aria-labelledby={`case-${p.slug}`} className="border-t border-line py-14 md:py-20">
-                <Reveal className="flex flex-wrap items-center justify-between gap-4">
-                  <p className="flex items-center gap-3 text-[0.82rem] text-muted">
-                    <span className="font-mono text-xs text-accent">Case {String(i + 1).padStart(2, "0")}</span>
-                    <span aria-hidden className="h-px w-6 bg-line-strong" />
-                    {p.category}
-                  </p>
-                  <ProjectLinks project={p} size="sm" />
-                </Reveal>
-
-                <Reveal>
-                  <h3 id={`case-${p.slug}`} className="display mt-7 text-[clamp(2.6rem,6.6vw,6.2rem)] text-fg">
-                    <Link href={`/projects/${p.slug}`} className="transition-colors hover:text-accent">
-                      {p.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-4 max-w-3xl text-[1.15rem] font-medium text-fg-2 md:text-[1.3rem]">{p.subtitle}</p>
-                </Reveal>
-
-                <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-14">
-                  <Reveal className={`lg:col-span-7 ${flip ? "lg:order-2" : ""}`}>
+              <li key={p.slug} className="list-none">
+                <Reveal delay={(i % 2) * 0.08} className="flex h-full flex-col">
+                  <article aria-labelledby={`case-${p.slug}`} className="flex h-full flex-col">
                     <Link
                       href={`/projects/${p.slug}`}
                       aria-label={`Read the ${p.title} case study`}
-                      className="group relative block overflow-hidden rounded-[1.75rem] border border-line bg-surface-2 shadow-[var(--shadow-card)] transition-shadow duration-700 hover:shadow-[var(--shadow-lift)]"
+                      className="group relative block overflow-hidden rounded-[1.5rem] border border-line bg-surface-2 shadow-[var(--shadow-card)] transition-shadow duration-700 hover:shadow-[var(--shadow-lift)]"
                     >
                       <ProjectDiagram
                         project={p}
@@ -64,49 +45,52 @@ export function Work() {
                         <ArrowUpRight className="size-5" aria-hidden />
                       </span>
                     </Link>
-                  </Reveal>
 
-                  <Reveal delay={0.08} className={`flex flex-col lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
-                    <p className="text-[1rem] leading-relaxed text-muted">{p.summary}</p>
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                      <p className="flex items-center gap-3 text-[0.82rem] text-muted">
+                        <span className="font-mono text-xs text-accent">Case {String(i + 1).padStart(2, "0")}</span>
+                        <span aria-hidden className="h-px w-6 bg-line-strong" />
+                        {p.category}
+                      </p>
+                      <ProjectLinks project={p} size="sm" />
+                    </div>
 
-                    <blockquote className="mt-7 border-l-2 border-accent pl-5">
-                      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-accent">Business value</p>
-                      <p className="mt-2 text-[1.08rem] leading-snug text-fg">{p.impact}</p>
-                    </blockquote>
+                    <h3 id={`case-${p.slug}`} className="display mt-5 text-[clamp(2.1rem,3.6vw,3.2rem)] text-fg">
+                      <Link href={`/projects/${p.slug}`} className="transition-colors hover:text-accent">
+                        {p.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 text-[1.05rem] font-medium text-fg-2">{p.subtitle}</p>
+                    <p className="mt-4 border-l-2 border-accent pl-4 text-[0.98rem] leading-relaxed text-muted">
+                      <span className="sr-only">Business value: </span>
+                      {p.impact}
+                    </p>
 
                     {p.results && (
-                      <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-6">
-                        {p.results.slice(0, 4).map((r) => (
+                      <dl className="mt-6 grid grid-cols-2 gap-x-6 border-t border-line pt-5">
+                        {p.results.slice(0, 2).map((r) => (
                           <div key={r.label}>
                             <dt className="sr-only">{r.label}</dt>
-                            <dd className="font-display text-[2.1rem] font-semibold leading-none tracking-[-0.04em] text-fg">{r.value}</dd>
-                            <dd className="mt-2 text-[0.8rem] leading-snug text-muted">{r.label}</dd>
+                            <dd className="font-display text-[1.8rem] font-semibold leading-none tracking-[-0.04em] text-fg">{r.value}</dd>
+                            <dd className="mt-1.5 text-[0.8rem] leading-snug text-muted">{r.label}</dd>
                           </div>
                         ))}
                       </dl>
                     )}
 
-                    <ul className="mt-8 flex flex-wrap gap-1.5" aria-label="Technology stack">
-                      {p.stack.slice(0, 6).map((s) => (
-                        <li key={s} className="tag">
-                          {s}
-                        </li>
-                      ))}
-                    </ul>
-
                     <Link
                       href={`/projects/${p.slug}`}
-                      className="group mt-9 inline-flex items-center gap-2 self-start text-[0.95rem] font-semibold text-fg"
+                      className="group mt-auto inline-flex items-center gap-2 self-start pt-7 text-[0.95rem] font-semibold text-fg"
                     >
                       <span className="link-line">Read the case study</span>
                       <ArrowUpRight className="size-4 text-accent transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                     </Link>
-                  </Reveal>
-                </div>
-              </article>
+                  </article>
+                </Reveal>
+              </li>
             );
           })}
-        </div>
+        </ul>
 
         <ProjectIndex projects={otherProjects} />
       </div>

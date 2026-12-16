@@ -6,7 +6,7 @@ import { SectionHead } from "./section-head";
 
 export function Services() {
   return (
-    <section id="services" aria-labelledby="services-title" className="relative py-28 md:py-40">
+    <section id="services" aria-labelledby="services-title" className="relative section">
       <div className="shell">
         <SectionHead
           num="02"
@@ -20,14 +20,14 @@ export function Services() {
           intro="Practical AI and data work, delivered end to end — each service backed by a real project you can read about further down."
         />
 
-        <ol className="mt-16 border-t border-line md:mt-24">
+        <ol className="mt-10 border-t border-line md:mt-14">
           {services.map((s, i) => (
             <li key={s.title} className="group relative list-none border-b border-line">
               <span
                 aria-hidden
                 className="absolute inset-0 origin-bottom scale-y-0 bg-accent-soft transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-y-100"
               />
-              <Reveal className="relative grid gap-x-10 gap-y-4 py-9 md:py-11 lg:grid-cols-12">
+              <Reveal className="relative grid gap-x-10 gap-y-4 py-7 md:py-8 lg:grid-cols-12">
                 <span className="font-mono text-xs text-accent lg:col-span-1 lg:pt-3">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="display text-[clamp(1.85rem,3.1vw,2.75rem)] !leading-[1] text-fg transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-2 lg:col-span-4">
                   {s.title}
@@ -38,7 +38,7 @@ export function Services() {
                     <span className="sr-only">Related work: </span>↳ {s.proof}
                   </p>
                 </div>
-                <ul className="flex flex-wrap content-start gap-1.5 lg:col-span-3 lg:flex-col lg:items-end lg:gap-1" aria-label="Deliverables">
+                <ul className="hidden flex-wrap content-start gap-1.5 sm:flex lg:col-span-3 lg:flex-col lg:items-end lg:gap-1" aria-label="Deliverables">
                   {s.deliverables.map((d) => (
                     <li key={d} className="tag lg:border-0 lg:px-0 lg:py-0.5 lg:whitespace-normal lg:text-right lg:text-[0.82rem] lg:text-muted">
                       {d}
@@ -51,7 +51,7 @@ export function Services() {
         </ol>
 
         {/* Engagement process */}
-        <div className="mt-24 grid gap-x-10 gap-y-12 md:mt-32 lg:grid-cols-12">
+        <div className="mt-14 grid gap-x-10 gap-y-12 md:mt-20 lg:grid-cols-12">
           <Reveal className="lg:col-span-4">
             <p className="label">How we’d work together</p>
             <h3 className="display mt-5 text-[clamp(2rem,3.4vw,3rem)] text-fg">
@@ -70,7 +70,7 @@ export function Services() {
             </div>
           </Reveal>
 
-          <ol className="relative grid gap-8 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4 lg:gap-6">
+          <ol className="relative grid grid-cols-2 gap-x-5 gap-y-8 lg:col-span-8 lg:grid-cols-4 lg:gap-6">
             <span aria-hidden className="absolute left-0 right-0 top-[1.15rem] hidden h-px bg-line-strong lg:block" />
             {engagement.map((e, i) => (
               <li key={e.step} className="relative list-none">

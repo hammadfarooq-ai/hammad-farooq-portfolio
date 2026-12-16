@@ -3,20 +3,27 @@
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Lock } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Lock } from "lucide-react";
 import type { Project, ProjectCategory } from "@/content/projects";
 import { GithubIcon } from "./brand-icons";
 
 type Filter = ProjectCategory | "All";
 
+/** Rows shown under "All" before the visitor asks for the rest. */
+const COLLAPSED = 5;
+
 /** Magazine-style index of the remaining projects, filterable by discipline. */
 export function ProjectIndex({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<Filter>("All");
+  const [expanded, setExpanded] = useState(false);
   const cats = Array.from(new Set(projects.map((p) => p.category)));
-  const shown = filter === "All" ? projects : projects.filter((p) => p.category === filter);
+  const matching = filter === "All" ? projects : projects.filter((p) => p.category === filter);
+  // A chosen category always shows every match; "All" starts collapsed.
+  const collapsed = filter === "All" && !expanded && matching.length > COLLAPSED;
+  const shown = collapsed ? matching.slice(0, COLLAPSED) : matching;
 
   return (
-    <div className="mt-20 md:mt-28">
+    <div className="mt-12 md:mt-16">
       <div className="flex flex-col gap-6 border-t border-line pt-10 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="label">The index</p>
@@ -102,6 +109,18 @@ export function ProjectIndex({ projects }: { projects: Project[] }) {
           ))}
         </AnimatePresence>
       </ul>
+
+      {filter === "All" && matching.length > COLLAPSED && (
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          aria-expanded={expanded}
+          className="mt-6 inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-[0.88rem] font-medium text-fg transition-colors hover:border-fg"
+        >
+          {expanded ? "Show fewer" : `Show all ${matching.length} projects`}
+          <ChevronDown className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+      )}
     </div>
   );
 }
