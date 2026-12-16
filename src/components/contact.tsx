@@ -1,14 +1,22 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, Copy, FileText, Phone } from "lucide-react";
+import { AlertCircle, ArrowRight, ArrowUpRight, CalendarDays, Check, Copy, FileText, Loader2, Phone } from "lucide-react";
 import { contactTopics, site, socials, type ContactTopic } from "@/content/site";
 import { socialIcon } from "./brand-icons";
 import { Reveal } from "./reveal";
 
+/** PHP endpoint on Hostinger (public/api/contact.php) that sends the message through Resend. */
+const CONTACT_ENDPOINT = "/api/contact.php";
+
+type Status =
+  | { kind: "idle" | "sending" | "sent" }
+  | { kind: "error"; message: string; mailto?: string };
+
 export function Contact() {
   const [copied, setCopied] = useState(false);
   const [reason, setReason] = useState<ContactTopic>(contactTopics[1]);
+  const [status, setStatus] = useState<Status>({ kind: "idle" });
 
   // Any CTA on the page with data-topic preselects the matching topic here.
   useEffect(() => {
@@ -31,15 +39,44 @@ export function Contact() {
     }
   };
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const company = String(data.get("company") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const field = (k: string) => String(data.get(k) ?? "").trim();
+    const name = field("name");
+    const email = field("email");
+    const company = field("company");
+    const message = field("message");
+
+    // Prefilled email, offered if the server can't send (e.g. on `npm run dev`, where PHP doesn't run).
     const subject = `${reason} — ${name}${company ? ` (${company})` : ""}`;
-    const body = `${message}\n\n— ${name}${company ? `, ${company}` : ""}`;
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const body = `${message}\n\n— ${name}${company ? `, ${company}` : ""}${email ? `\n${email}` : ""}`;
+    const mailto = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    setStatus({ kind: "sending" });
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ topic: reason, name, email, company, message, website: field("website") }),
+      });
+      const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (res.ok && json?.ok) {
+        form.reset();
+        setStatus({ kind: "sent" });
+        return;
+      }
+      // 422/429 carry a message meant for the visitor; anything else is a server-side problem.
+      const visitorFixable = res.status === 422 || res.status === 429;
+      setStatus({
+        kind: "error",
+        message: visitorFixable && json?.error ? json.error : "Sorry, the message couldn’t be sent from here.",
+        mailto: visitorFixable ? undefined : mailto,
+      });
+    } catch {
+      setStatus({ kind: "error", message: "Sorry, the message couldn’t be sent from here.", mailto });
+    }
   };
 
   return (
@@ -118,7 +155,7 @@ export function Contact() {
           </Reveal>
 
           <Reveal delay={0.08} className="lg:col-span-7">
-            <form onSubmit={submit} className="panel p-6 md:p-10">
+            <form onSubmit={submit} className="panel relative p-6 md:p-10">
               <fieldset>
                 <legend className="label">I’m getting in touch about</legend>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -139,11 +176,22 @@ export function Contact() {
               <div className="mt-8 grid gap-6 sm:grid-cols-2">
                 <label className="block">
                   <span className="label">Your name</span>
-                  <input name="name" required autoComplete="name" className="field" />
+                  <input name="name" required maxLength={100} autoComplete="name" className="field" />
                 </label>
                 <label className="block">
-                  <span className="label">Company (optional)</span>
-                  <input name="company" autoComplete="organization" className="field" />
+                  <span className="label">Your email</span>
+                  <input name="email" type="email" required maxLength={200} autoComplete="email" className="field" />
+                </label>
+              </div>
+              <label className="mt-6 block">
+                <span className="label">Company (optional)</span>
+                <input name="company" maxLength={120} autoComplete="organization" className="field" />
+              </label>
+              {/* Honeypot: hidden from people and screen readers; bots that fill it are ignored. */}
+              <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label>
+                  Website
+                  <input name="website" tabIndex={-1} autoComplete="off" />
                 </label>
               </div>
               <label className="mt-6 block">
@@ -151,6 +199,7 @@ export function Contact() {
                 <textarea
                   name="message"
                   required
+                  maxLength={5000}
                   rows={5}
                   className="field resize-none"
                   placeholder={
@@ -161,10 +210,40 @@ export function Contact() {
                 />
               </label>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[0.8rem] text-muted">Opens your email app, addressed to {site.email}.</p>
-                <button type="submit" className="btn btn-primary group">
-                  Send message <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                <p className="text-[0.8rem] text-muted">Your message goes straight to {site.email}.</p>
+                <button type="submit" disabled={status.kind === "sending"} className="btn btn-primary group disabled:opacity-60">
+                  {status.kind === "sending" ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" aria-hidden /> Sending…
+                    </>
+                  ) : (
+                    <>
+                      Send message <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    </>
+                  )}
                 </button>
+              </div>
+
+              <div aria-live="polite" role="status">
+                {status.kind === "sent" && (
+                  <p className="mt-6 flex items-start gap-2.5 rounded-2xl bg-accent-soft p-4 text-[0.92rem] text-fg">
+                    <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                    Thanks, your message is on its way. I’ll get back to you at the email you gave.
+                  </p>
+                )}
+                {status.kind === "error" && (
+                  <div className="mt-6 rounded-2xl border border-line-strong p-4 text-[0.92rem] text-fg">
+                    <p className="flex items-start gap-2.5">
+                      <AlertCircle className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                      {status.message}
+                    </p>
+                    {status.mailto && (
+                      <a href={status.mailto} className="btn btn-ghost mt-4 !py-2.5">
+                        Send it with your email app instead
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </form>
           </Reveal>

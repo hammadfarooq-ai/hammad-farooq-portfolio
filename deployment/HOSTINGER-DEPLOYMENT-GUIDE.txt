@@ -54,8 +54,8 @@ runs Next.js web apps in server ("standalone") mode.
 Package A (static, recommended): any plan with a public_html folder:
 Web / Shared Hosting (Single, Premium, Business), Cloud Hosting, or a
 WordPress plan with File Manager access. No Node.js needed. Every page is
-pre-built, and the contact form opens the visitor's email app, addressed
-to info@hammadfarooq.net.
+pre-built, and the contact form sends to info@hammadfarooq.net through a
+small PHP script (PHP is included on every Hostinger plan; see 5B).
 
 Package B (Node.js web app): Business Web Hosting or Cloud Hosting, the
 plans that include "Node.js web apps" in hPanel.
@@ -194,6 +194,46 @@ MX records.
 
 
 --------------------------------------------------------------------------
+5B. CONTACT FORM (RESEND)
+--------------------------------------------------------------------------
+
+The contact form posts to /api/contact.php (included in package A),
+which sends the message to info@hammadfarooq.net through Resend.
+The Resend API key is NOT in the ZIP. It lives in a separate file that
+you upload once, outside public_html, where no visitor can reach it.
+
+ a. Verify the sending domain in Resend (one time):
+    https://resend.com/domains → Add domain → hammadfarooq.net.
+    Add the DNS records Resend shows in hPanel → Domains →
+    hammadfarooq.net → DNS / Nameservers, then click "Verify" in Resend.
+    They add sending permission for Resend and don't affect your
+    existing mailbox or MX records.
+ b. On your computer, put the key in the project's .env file
+    (RESEND_API_KEY=re_…), then run:
+        npm run contact-config
+    This writes deployment/contact-config.php.
+ c. In hPanel File Manager, go ONE LEVEL ABOVE public_html:
+        /home/<your-user>/domains/hammadfarooq.net/
+    and upload contact-config.php there (next to public_html, not inside it).
+ d. Test: send a message from the live site's contact form. It should
+    show "Thanks, your message is on its way", and the email arrives in
+    info@hammadfarooq.net. "Reply" answers the visitor directly.
+
+If the form says the message couldn't be sent:
+  - Check that contact-config.php is in the folder above public_html.
+  - Check that the domain shows "Verified" in Resend. Until it does,
+    either wait, or set CONTACT_FROM_EMAIL=onboarding@resend.dev in .env
+    (Resend then only delivers to your Resend account's own email address).
+    Re-run step b and re-upload after changing .env.
+  - hPanel → Advanced → PHP error logs show the reason Resend gave.
+  - Visitors always get a "Send it with your email app instead" button,
+    so no message is lost while you fix it.
+To change the key later: edit .env, run step b, re-upload contact-config.php.
+Package B (Node.js web app) doesn't run PHP; there the form falls back to
+the email-app button.
+
+
+--------------------------------------------------------------------------
 6. HOW TO VERIFY THE WEBSITE AFTER DEPLOYMENT
 --------------------------------------------------------------------------
 
@@ -217,8 +257,10 @@ On the page itself:
       page and the choice is remembered.
   [ ] The "Menu" button on a phone opens the full-screen navigation.
   [ ] "View résumé" opens your résumé on Google Drive in a new tab.
-  [ ] "Hire me", "Start a project" and "Send message" open an email to
-      info@hammadfarooq.net.
+  [ ] "Hire me" and "Start a project" jump to the contact form and pick
+      the matching topic.
+  [ ] "Send message" shows "Thanks, your message is on its way", and the
+      email arrives in info@hammadfarooq.net (see section 5B).
   [ ] "View all certifications" (home page, Certifications section) opens
       /certifications/. Click a certificate there → the viewer opens →
       "Verify with …" and "Open original PDF" both work.

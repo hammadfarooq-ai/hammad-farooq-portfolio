@@ -107,7 +107,7 @@ flowchart LR
     H --> L(("hammadfarooq.net"))
 ```
 
-The site has no backend: every page is pre-rendered at build time, the contact form opens the visitor's email app, and images are pre-optimised WebP/PNG files.
+The site has no Node.js backend: every page is pre-rendered at build time and images are pre-optimised WebP/PNG files. The contact form posts to one small PHP script, `public/api/contact.php`, which sends the message through [Resend](https://resend.com). The API key stays on the server (see `npm run contact-config` and the deployment guide).
 
 ### Project structure
 

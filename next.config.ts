@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 
 /**
  * Static export for Hostinger shared/web hosting (Apache, files in public_html).
- * The site has no server-only features: every page is pre-rendered, the contact
- * form opens the visitor's email app, and images are pre-optimised WebP/PNG files.
+ * The site has no Node.js server features: every page is pre-rendered and images are
+ * pre-optimised WebP/PNG files. The contact form posts to public/api/contact.php, a PHP
+ * script Hostinger runs, which sends the message through Resend.
  * Security and cache headers live in public/.htaccess (Next.js `headers()` does
  * not apply to a static export).
  */
