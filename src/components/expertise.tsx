@@ -4,47 +4,36 @@ import { SectionHead } from "./section-head";
 
 export function Expertise() {
   return (
-    <section id="expertise" aria-labelledby="expertise-title" className="relative section">
+    <section id="expertise" aria-labelledby="expertise-title" className="relative border-t border-line section">
       <div className="shell">
         <SectionHead
-          num="05"
-          label="Technical expertise"
+          num="07"
+          label="Skills"
           id="expertise-title"
           title={
             <>
               The full stack of <span className="serif-accent text-accent">applied AI.</span>
             </>
           }
-          intro="Tools I use in client work, competitions and the projects above, grouped by discipline, so you can check the fit with your stack at a glance."
+          intro="Tools I use in client work, competitions and the projects above, grouped by discipline."
         />
 
-        <dl className="mt-10 grid border-t border-line md:mt-14 lg:grid-cols-2 lg:gap-x-14">
-          {skillGroups.map((g, i) => (
-            <Reveal key={g.id} delay={(i % 2) * 0.06} className="group border-b border-line py-7 md:py-8">
-              <dt>
-                <span className="flex items-baseline gap-3">
-                  <span className="font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-[1.35rem] font-semibold leading-tight tracking-[-0.03em] text-fg md:text-[1.5rem]">
-                    {g.title}
-                  </span>
-                </span>
-                <span className="mt-1 block text-[0.88rem] text-muted">{g.blurb}</span>
-              </dt>
-              <dd className="mt-4">
-                <ul className="flex flex-wrap gap-x-1 gap-y-2" aria-label={`${g.title} skills`}>
+        <ul className="swipe-2 mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {skillGroups.map((g) => (
+            <li key={g.id}>
+              <Reveal className="panel h-full p-5">
+                <h3 className="font-display text-[1.08rem] font-semibold leading-tight tracking-[-0.02em] text-fg">{g.title}</h3>
+                <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label={`${g.title} skills`}>
                   {g.skills.map((s) => (
-                    <li
-                      key={s}
-                      className="rounded-full border border-line px-3 py-1 text-[0.85rem] text-fg-2 transition-colors duration-300 hover:border-accent hover:text-accent"
-                    >
+                    <li key={s} className="rounded-md bg-bg-2 px-2 py-0.5 text-[0.78rem] leading-5 text-fg-2">
                       {s}
                     </li>
                   ))}
                 </ul>
-              </dd>
-            </Reveal>
+              </Reveal>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     </section>
   );

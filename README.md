@@ -6,7 +6,7 @@
 
 # Hammad Farooq — Portfolio
 
-**Data Scientist · AI/ML Engineer · Generative AI Specialist**
+**AI/ML Engineer · Agentic AI Engineer · AI Safety &amp; AGI Research Enthusiast**
 
 I build AI systems businesses can trust, and teams can ship.
 
@@ -22,8 +22,7 @@ I build AI systems businesses can trust, and teams can ship.
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
-  <img src="https://img.shields.io/badge/Motion-animations-FF0055?logo=framer&logoColor=white" alt="Motion" />
-  <img src="https://img.shields.io/badge/Static%20export-Hostinger-673DE6?logo=hostinger&logoColor=white" alt="Static export on Hostinger" />
+  <img src="https://img.shields.io/badge/Hosted%20on-Hostinger-673DE6?logo=hostinger&logoColor=white" alt="Hosted on Hostinger" />
 </p>
 
 <a href="https://hammadfarooq.net">
@@ -41,12 +40,13 @@ I build AI systems businesses can trust, and teams can ship.
 | | |
 | --- | --- |
 | 🌗 **Light & dark themes** | Follows the system setting on first visit, remembers your choice, and switches with a smooth View Transition. No flash of the wrong theme. |
-| 🧩 **15 case studies** | Each project has its own statically generated page at `/projects/<slug>` with the problem, approach, metrics and stack. |
+| 🧩 **19 project pages** | Each project has its own statically generated page at `/projects/<slug>` with the problem, approach, metrics and stack. |
 | 📐 **Auto-drawn project diagrams** | Every project's visual is an SVG pipeline schematic generated from its `pipeline` stages, so a new project gets a diagram for free. |
 | 🎓 **Verifiable credentials** | Filterable certificate gallery. Each one links to the original PDF and to the issuer's verification page. |
-| 🎬 **Considered motion** | Scroll reveals and word-by-word animations built with Motion, all switched off for `prefers-reduced-motion`. |
+| 🎬 **Considered motion** | Light scroll reveals in pure CSS, all switched off for `prefers-reduced-motion`. |
 | 🔎 **SEO built in** | Sitemap, robots, generated Open Graph and Twitter images, web manifest and Schema.org `Person` structured data. |
-| ⚡ **Zero server** | Exported as plain static files: fast, cheap and secure to host. Apache rules handle HTTPS, caching and security headers. |
+| ⚡ **Pre-rendered** | Every page is static HTML built ahead of time. The only server code is the contact endpoint. |
+| ✉️ **Contact form** | `/api/contact` validates, rate-limits and sends messages through Resend, and only reports success once Resend accepts them. |
 | 📱 **Responsive** | Designed for phones first, from a 360 px screen up to a wide desktop. |
 
 ## 🖼️ A tour of the site
@@ -94,36 +94,34 @@ I build AI systems businesses can trust, and teams can ship.
 
 - 🥈 **Kaggle silver medal**, Deep Past Challenge (Akkadian → English): placed **32nd of 2,673 teams** by fine-tuning ByT5.
 - 🎤 **Speaker**, VI Summer School *“Artificial Intelligence Technologies”* 2026, Ivan Franko National University of Lviv: one of 70 speakers from 21 countries.
-- 📜 **160 certificates** since 2023, including IBM, Google and Microsoft professional certificates in AI engineering and data science.
+- 📜 **157 certificates** since 2023, including IBM, Google and Microsoft professional certificates in AI engineering and data science.
 
 ## 🏗️ How it's built
 
 ```mermaid
 flowchart LR
-    C["src/content/*.ts<br/>typed content"] --> P["React 19 components<br/>Tailwind CSS 4 + Motion"]
-    P --> B["next build<br/>output: export"]
-    B --> O["out/<br/>static HTML, CSS, JS"]
-    O --> H["Hostinger<br/>Apache + .htaccess"]
+    C["src/content/*.ts<br/>typed content"] --> P["React 19 components<br/>Tailwind CSS 4"]
+    P --> B["next build<br/>pre-rendered pages"]
+    B --> H["Hostinger<br/>Node.js app"]
+    H --> R["/api/contact<br/>Resend"]
     H --> L(("hammadfarooq.net"))
 ```
 
-The site has no Node.js backend: every page is pre-rendered at build time and images are pre-optimised WebP/PNG files. The contact form posts to one small PHP script, `public/api/contact.php`, which sends the message through [Resend](https://resend.com). The API key stays on the server (see `npm run contact-config` and the deployment guide).
+Every page is pre-rendered at build time and images are pre-optimised WebP files. The contact form posts to `src/app/api/contact/route.ts`, which sends the message through [Resend](https://resend.com). The API key is only ever read on the server.
 
 ### Project structure
 
 ```
 src/
-├── app/            layout, home page, /projects/[slug], sitemap, robots,
+├── app/            layout, home page, /research, /projects/[slug], /api/contact, sitemap, robots,
 │                   Open Graph & Twitter images, icons, manifest
 ├── components/     hero, about, services, work, experience, expertise,
-│                   achievements, credentials, contact + shared UI
+│                   credentials, reviews, contact + shared UI
 ├── content/        all copy, as typed TypeScript
-├── assets/         portrait
-└── lib/            Schema.org structured data
+└── lib/            contact form rules and email, structured data
 public/
 ├── brand/          avatars and app icons
-├── certificates/   certificate previews (WebP) and original PDFs
-└── .htaccess       HTTPS redirect, trailing slashes, 404, security & cache headers
+└── certificates/   certificate previews (WebP) and original PDFs
 docs/screenshots/   images used in this README
 ```
 
@@ -141,7 +139,7 @@ npm run dev          # http://localhost:3000
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
-| `npm run build` | Build the static site into `out/` |
+| `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint (next/core-web-vitals + TypeScript) |
 | `npm run typecheck` | `tsc --noEmit` |
@@ -156,15 +154,23 @@ All copy lives in `src/content/`; components only render it.
 | `projects.ts` | Projects, case-study text, metrics, repository and live links |
 | `experience.ts` | Roles and education |
 | `expertise.ts` | Skill groups and working principles |
+| `research.ts` | Research experiments, chart data and areas of interest |
 | `credentials.ts` | Featured certificates and the wider list of verified learning |
 | `achievements.ts` | Competition results and speaking |
+| `reviews.ts` | Client and colleague reviews, quoted word for word |
 | `services.ts` | “What I can build” |
 
 Add a project to `projects.ts` and it gets a card, a case-study page, a sitemap entry and an auto-drawn pipeline diagram.
 
 ## 🌐 Deploy
 
-`npm run build` writes the finished website to `out/`. Upload the contents of `out/` to any static host (on Hostinger, that's `public_html`). No Node.js server is needed.
+The site runs as a Node.js web app (`npm run build`, then `npm run start`). Set these environment variables on the host; see `.env.example` and `deployment/HOSTINGER-DEPLOYMENT-GUIDE.txt`:
+
+| Variable | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Resend API key (server only) |
+| `CONTACT_FROM_EMAIL` | Sender, on a domain verified in Resend |
+| `CONTACT_TO_EMAIL` | Inbox that receives messages |
 
 The canonical domain defaults to `https://hammadfarooq.net`. To build for another domain:
 

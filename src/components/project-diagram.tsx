@@ -99,6 +99,8 @@ export function ProjectDiagram({ project, index, className = "" }: { project: Pr
   }
 
   const id = `pd-${project.slug}`;
+  // The "ask → retrieve → cite" motif only belongs on systems that actually do that.
+  const showMotif = project.category !== "Agentic AI & LLMs" || stages.some((s) => /search|retriev|cite/i.test(s));
 
   return (
     <svg
@@ -128,7 +130,7 @@ export function ProjectDiagram({ project, index, className = "" }: { project: Pr
         {`${stages.length}-stage pipeline`}
       </text>
 
-      <Motif category={project.category} />
+      {showMotif && <Motif category={project.category} />}
 
       {/* Flow */}
       <path d={d} fill="none" stroke="var(--color-fg)" strokeOpacity="0.14" strokeWidth="1.5" />

@@ -1,74 +1,122 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { achievements } from "@/content/achievements";
 import { archive, certificates, totalCredentials } from "@/content/credentials";
-import { SectionHead } from "./section-head";
 import { Reveal } from "./reveal";
+import { SectionHead } from "./section-head";
 
 const PREVIEW = 4;
+const thumb = (src: string) => src.replace(/\.webp$/, "-thumb.webp");
 
-/** Home-page preview of the credentials; the full gallery lives on /certifications. */
+/** Recognition and certificates together; the full certificate gallery lives on /certifications. */
 export function Credentials() {
-  const preview = certificates.slice(0, PREVIEW);
-
   return (
-    <section id="credentials" aria-labelledby="credentials-title" className="section relative border-t border-line">
+    <section id="credentials" aria-labelledby="credentials-title" className="section relative border-t border-line bg-bg-2">
       <div className="shell">
         <SectionHead
-          num="07"
-          label="Certifications"
+          num="08"
+          label="Recognition & certifications"
           id="credentials-title"
           title={
             <>
-              Learning, <span className="serif-accent text-accent">verified.</span>
+              Tested in public, <span className="serif-accent text-accent">on the record.</span>
             </>
           }
-          intro="IBM, Google and Microsoft professional certificates in AI engineering and data science — each one verifiable with the issuer."
-          aside={
-            <p className="flex shrink-0 items-baseline gap-3">
-              <span className="display text-[3.5rem] text-fg md:text-[4.5rem]">{totalCredentials}</span>
-              <span className="max-w-[8rem] text-[0.82rem] leading-snug text-muted">certificates earned since 2023</span>
-            </p>
-          }
+          intro="Competitions, invitations and professional certificates, linked to the evidence behind them."
         />
 
-        {/* One row: swipeable on phones, four across on desktop. */}
-        <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:-mx-10 md:px-10 md:mt-14 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0">
-          {preview.map((c) => (
-            <li key={c.slug} className="w-[72%] shrink-0 snap-start list-none sm:w-[44%] lg:w-auto">
-              <Link href="/certifications/" className="group block">
-                <span className="dots relative block aspect-[4/3] overflow-hidden rounded-[1.25rem] border border-line bg-bg-2 transition-colors duration-500 group-hover:border-line-strong">
-                  <Image
-                    src={c.image.replace(/\.webp$/, "-thumb.webp")}
-                    alt={`${c.title} certificate issued by ${c.issuer} to Hammad Farooq`}
-                    width={640}
-                    height={495}
-                    loading="lazy"
-                    sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 72vw"
-                    className="absolute left-1/2 top-1/2 w-[80%] -translate-x-1/2 -translate-y-1/2 rotate-[-2deg] rounded-[4px] shadow-[var(--shadow-lift)] transition-transform duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:rotate-0 group-hover:scale-[1.05]"
-                  />
-                </span>
-                <span className="mt-3 block text-[0.72rem] font-medium uppercase tracking-[0.12em] text-faint">{c.kind}</span>
-                <span className="mt-1 block text-[0.98rem] font-semibold leading-snug text-fg group-hover:text-accent">{c.title}</span>
-                <span className="mt-0.5 block text-[0.85rem] text-muted">
-                  {c.issuer} · {c.date}
-                </span>
-              </Link>
+        <ul id="achievements" className="swipe mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {achievements.map((a) => (
+            <li key={a.id}>
+              <Reveal className="panel flex h-full flex-col p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[0.8rem] font-medium text-accent">
+                      {a.kicker}
+                      {a.date && <span className="text-muted"> · {a.date}</span>}
+                    </p>
+                    {a.metric && (
+                      <p className="mt-2">
+                        <span className="display block text-[1.9rem] text-fg">{a.metric.value}</span>
+                        <span className="mt-1 block text-[0.8rem] text-muted">{a.metric.label}</span>
+                      </p>
+                    )}
+                  </div>
+                  {a.image && (
+                    <Image
+                      src={thumb(a.image.src)}
+                      alt={a.image.alt}
+                      width={92}
+                      height={65}
+                      loading="lazy"
+                      className="shrink-0 rounded-[3px] shadow-[var(--shadow-card)]"
+                    />
+                  )}
+                </div>
+                <h3 className="mt-4 font-display text-[1.08rem] font-semibold leading-tight tracking-[-0.02em] text-fg">{a.title}</h3>
+                <p className="mt-1.5 text-[0.86rem] leading-relaxed text-muted">{a.body}</p>
+                {a.links?.map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group mt-auto inline-flex items-center gap-1 self-start pt-4 text-[0.86rem] font-semibold text-fg"
+                  >
+                    <span className="link-line">{l.label}</span>
+                    <span className="sr-only">: {a.title}</span>
+                    <ArrowUpRight className="size-3.5 text-accent" aria-hidden />
+                  </a>
+                ))}
+              </Reveal>
             </li>
           ))}
         </ul>
 
-        <Reveal className="mt-10 flex flex-col gap-5 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 text-[0.92rem] text-muted">
-            <BadgeCheck className="size-4 shrink-0 text-accent" aria-hidden />
-            {certificates.length} featured certificates and {archive.length} further courses, each with the original PDF and a
-            verification link.
-          </p>
-          <Link href="/certifications/" className="btn btn-primary group shrink-0 self-start sm:self-auto">
+        <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h3 className="font-display text-[1.5rem] font-semibold tracking-[-0.03em] text-fg">
+              {totalCredentials} certificates since 2023
+            </h3>
+            <p className="mt-1 text-[0.9rem] text-muted">
+              {certificates.length} featured and {archive.length} further courses are listed, most with an issuer verification link.
+            </p>
+          </div>
+          <Link href="/certifications/" className="btn btn-primary group self-start md:self-auto">
             View all certifications
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
-        </Reveal>
+        </div>
+
+        <ul className="swipe-2 mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {certificates.slice(0, PREVIEW).map((c) => (
+            <li key={c.slug}>
+              <a
+                href={c.verifyUrl ?? c.pdf}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex h-full items-center gap-4 rounded-xl border border-line p-3 transition-colors hover:border-line-strong"
+              >
+                <Image
+                  src={thumb(c.image)}
+                  alt=""
+                  width={88}
+                  height={68}
+                  loading="lazy"
+                  className="shrink-0 rounded-[3px] shadow-[var(--shadow-card)]"
+                />
+                <span>
+                  <span className="block text-[0.92rem] font-semibold leading-snug text-fg group-hover:text-accent">{c.title}</span>
+                  <span className="mt-0.5 block text-[0.8rem] text-muted">
+                    {c.kind} · {c.date}
+                  </span>
+                  <span className="sr-only">, verify with the issuer (opens in a new tab)</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

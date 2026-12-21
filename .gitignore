@@ -14,3 +14,5 @@ next-env.d.ts
 /deployment/*.zip
 /.claude/
 /deployment/contact-config.php
+!.env.example
+/docs/evidence-inventory.md

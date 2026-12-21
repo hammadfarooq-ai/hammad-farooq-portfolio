@@ -1,9 +1,9 @@
 /**
- * Projects, written from Hammad's resumes. Repository and live links are only
- * included where they appear as hyperlinks in those resumes.
+ * Projects, written from Hammad's resumes, project documentation and public repositories.
+ * Client names are never shown. Figures are only those documented in the project itself.
  */
 
-export type ProjectCategory = "GenAI & Agents" | "Machine Learning" | "Data Engineering" | "Computer Vision";
+export type ProjectCategory = "Agentic AI & LLMs" | "Machine Learning" | "Data Engineering" | "Computer Vision";
 
 export type Project = {
   slug: string;
@@ -18,13 +18,24 @@ export type Project = {
   problem: string;
   approach: string[];
   features: string[];
-  /** Only figures that are stated in the resumes. */
+  /** Only documented figures. */
   results?: { value: string; label: string }[];
   stack: string[];
   /** Pipeline stages drawn by the ProjectDiagram visual. */
   pipeline: string[];
   github?: string;
   live?: string;
+  /** Business systems: shown in Business Impact and as extra sections on the project page. */
+  caseStudy?: {
+    industry: string;
+    before: string;
+    transformation: string;
+    evidence: { value: string; label: string }[];
+    /** What is and isn't documented. */
+    note: string;
+  };
+  /** How finished it is, when that isn't obvious. */
+  status?: string;
   /** Shown when there is no public repository. */
   availability?: string;
 };
@@ -34,8 +45,7 @@ export const projects: Project[] = [
     slug: "loophole-larry",
     title: "Loophole Larry",
     subtitle: "Multi-agent legal AI platform for UK legal aid & CPD",
-    category: "GenAI & Agents",
-    featured: true,
+    category: "Agentic AI & LLMs",
     summary:
       "Legal Q&A over UK law that only answers when it can cite a source, drops unsupported claims with entailment checks, and says “I don’t know” when the corpus is silent.",
     impact:
@@ -59,13 +69,23 @@ export const projects: Project[] = [
     ],
     stack: ["Python", "LangChain", "GPT-4o", "RAG", "FAISS", "FastAPI", "PostgreSQL"],
     pipeline: ["Question", "Hybrid search", "Agents", "Entailment check", "Cited answer"],
+    caseStudy: {
+      industry: "Legal-tech",
+      before: "The usual alternative was a general chatbot, which can guess, overstate its confidence or invent case law.",
+      transformation: "Every claim links to its source, unsupported ones are removed, and each answer is logged so it can be reviewed later.",
+      evidence: [
+        { value: "Cited", label: "Or the system declines to answer" },
+        { value: "Logged", label: "Full audit trail for every answer" },
+      ],
+      note: "Precedent matching has a design target of at least 85% precision. A measured result, and any time or cost saving, has not been documented.",
+    },
     availability: "Client project · code not public",
   },
   {
     slug: "the-archive",
     title: "The Archive",
     subtitle: "Grounded multi-turn document Q&A",
-    category: "GenAI & Agents",
+    category: "Agentic AI & LLMs",
     featured: true,
     summary:
       "A document assistant whose system prompt is a grounding contract: answer only from the passages, name the source, and say “nothing in the collection covers this” when it can’t.",
@@ -88,6 +108,36 @@ export const projects: Project[] = [
     stack: ["Python", "FastAPI", "Pydantic", "FAISS", "GPT-4o", "Next.js", "SSE"],
     pipeline: ["Upload", "Chunk ~800 tok", "Embed", "FAISS", "Scoped retrieval", "Grounded answer"],
     github: "https://github.com/hammadfarooq-ai/retrieval-gpt",
+  },
+  {
+    slug: "supplierguard",
+    title: "SupplierGuard",
+    subtitle: "Supplier exception agent that needs a human to approve",
+    category: "Agentic AI & LLMs",
+    featured: true,
+    summary:
+      "Reads orders, invoices, receipts and inspection reports, reconciles them, cites the exact line behind each finding and sends the decision to a named person.",
+    impact:
+      "A manager sees what is wrong, what it could cost and the evidence. Nothing restricted runs until they approve it.",
+    problem:
+      "Supplier errors hide across four different documents. An automated agent can find them, but shouldn’t guess when evidence is missing or act without permission.",
+    approach: [
+      "A deterministic rule engine over local TF-IDF retrieval reconciles the documents. It uses no LLM, so the same input always gives the same finding.",
+      "When a report is missing or sources conflict, it abstains and lists what it needs.",
+      "The approval gate is enforced in the backend, not the interface. The agent’s own identity can never approve.",
+      "Every step goes to an append-only, hash-chained audit log that can be verified.",
+      "Compared with a rules-only baseline on 11 test cases, including unauthorised and revoked approvals.",
+    ],
+    features: ["Citation behind every finding", "Abstains on weak evidence", "Role-based approval limits", "63 automated tests"],
+    results: [
+      { value: "11 / 11", label: "Synthetic cases passed (baseline: 8 / 11)" },
+      { value: "11 / 11", label: "Abstained when it should (baseline: 7 / 11)" },
+      { value: "198 / 198", label: "Findings with a verified citation" },
+    ],
+    stack: ["Python", "FastAPI", "Streamlit", "TF-IDF retrieval", "SQLite", "pytest"],
+    pipeline: ["Documents", "Reconcile", "Cite", "Abstain or flag", "Human approval"],
+    status: "Demonstration on synthetic data. Execution is simulated.",
+    availability: "Private repository",
   },
   {
     slug: "retail-sales-prediction",
@@ -152,10 +202,75 @@ export const projects: Project[] = [
     github: "https://github.com/hammadfarooq-ai/Explainable-AI-Decision-Platform",
   },
   {
+    slug: "drawing-to-bom",
+    title: "Drawing to BOM",
+    subtitle: "Engineering drawings to a verified bill of materials",
+    category: "Agentic AI & LLMs",
+    summary:
+      "Extracts parts, dimensions and materials from drawing PDFs and links every value to the exact words it came from.",
+    impact: "Reviewers check only the flagged fields, and can see the source of any value in one click.",
+    problem: "Copying a parts list from a drawing is slow, and vision models are unreliable about where on the page they read a value.",
+    approach: [
+      "PyMuPDF gives every word on the page an ID and an exact position.",
+      "The model returns each value with the word IDs it read, so it is never asked for coordinates.",
+      "The backend checks that the value really appears in the cited text, and flags it if not.",
+      "Rule-based checks catch blank revisions, zero quantities and mixed units.",
+    ],
+    features: ["Source link on every value", "Pass, warn and fail checks", "Audit log of human edits", "CSV and JSON export"],
+    results: [
+      { value: "54 / 54", label: "Values matched their cited source on two clean sample drawings" },
+      { value: "67", label: "Automated tests" },
+    ],
+    stack: ["Python", "FastAPI", "PyMuPDF", "OpenAI Structured Outputs", "Tesseract", "JavaScript"],
+    pipeline: ["Drawing PDF", "Word IDs", "Vision model", "Verify source", "Review"],
+    status: "Demo, tested on synthetic sample drawings.",
+    github: "https://github.com/hammadfarooq-ai/drawing-to-bom-demo",
+  },
+  {
+    slug: "change-order-extraction",
+    title: "Change-Order Extraction",
+    subtitle: "Construction documents to validated, structured data",
+    category: "Agentic AI & LLMs",
+    summary:
+      "Turns signed forms, emails and field notes into structured JSON with a confidence score and the exact source text for each field.",
+    impact: "Contradictions and missing amounts are surfaced for a person to resolve, never silently filled in.",
+    problem: "Change orders state the same fact in many ways, contradict themselves and leave amounts as “TBD”. Confident but wrong output is worse than none.",
+    approach: [
+      "A deterministic engine extracts fields, with an optional local or hosted LLM as a second reader.",
+      "Conflicting values are kept and flagged. Missing ones stay empty.",
+      "Business rules check the arithmetic and dates without changing source values.",
+    ],
+    features: ["Runs fully offline", "Evidence with page and position", "Explained confidence scores", "124 automated tests"],
+    stack: ["Python", "FastAPI", "Pydantic", "PyMuPDF", "Streamlit", "Ollama"],
+    pipeline: ["Document", "Parse", "Extract", "Validate", "Score", "JSON"],
+    status: "Technical assessment, evaluated on 15 synthetic documents.",
+    github: "https://github.com/hammadfarooq-ai/sledge-change-order-extraction",
+  },
+  {
+    slug: "dentavoice",
+    title: "DentaVoice",
+    subtitle: "Voice AI receptionist for dental practices",
+    category: "Agentic AI & LLMs",
+    summary:
+      "Answers patient questions from a curated knowledge base and takes appointment requests by voice, with every reply checked by code before it is spoken.",
+    impact: "Front-desk staff get complete appointment requests in a dashboard, ready to follow up.",
+    problem: "Reception staff repeat the same answers all day, but a voice assistant that improvises about treatment or bookings is a risk.",
+    approach: [
+      "Streams speech to text, retrieves from the practice’s own content, answers and speaks, and can be interrupted at any time.",
+      "Code enforces a 20-word limit, validates details and owns the booking state. The model never has the last word.",
+      "Emergency phrases get a fixed answer directing the caller to phone the office.",
+    ],
+    features: ["Interruptible voice", "Grounded answers", "Staff dashboard", "Requests, never false confirmations"],
+    stack: ["Next.js", "TypeScript", "Whisper", "GPT-OSS", "PostgreSQL", "BM25"],
+    pipeline: ["Speech", "Retrieve", "Answer", "Code checks", "Request saved"],
+    status: "Working build, not yet used with real patients.",
+    availability: "Private repository",
+  },
+  {
     slug: "parley",
     title: "Parley",
     subtitle: "AI meeting notes & cited Q&A across meetings",
-    category: "GenAI & Agents",
+    category: "Agentic AI & LLMs",
     summary:
       "Turns transcripts into notes, action items and highlights, with an “Ask” feature that answers questions across meetings and cites the exact transcript lines.",
     impact:
@@ -182,7 +297,7 @@ export const projects: Project[] = [
     slug: "ai-data-analyst",
     title: "AI Data Analyst",
     subtitle: "Analytics assistant over customer data",
-    category: "GenAI & Agents",
+    category: "Agentic AI & LLMs",
     summary:
       "Automated EDA, model training and SHAP explanations, plus a dataset chatbot that stays inside a defined set of safe analytical intents.",
     impact:
@@ -203,20 +318,33 @@ export const projects: Project[] = [
     slug: "ai-voice-legal-intake",
     title: "AI Voice Legal Intake Assistant",
     subtitle: "End-to-end automated client intake for a law firm",
-    category: "GenAI & Agents",
+    category: "Agentic AI & LLMs",
     summary:
-      "A voice assistant takes the call, extracts the key case details, stores them in PostgreSQL and hands off to email and CRM — so intake no longer happens by hand.",
+      "A router agent takes the call, passes it to one of five specialist intake agents, checks the details it collected, then saves them and notifies the legal team.",
     impact:
       "The firm no longer handles intake calls and data entry by hand.",
     problem: "A law firm’s staff were spending their time answering intake calls and re-typing case details into their systems.",
     approach: [
       "Live speech-to-text (Deepgram) and text-to-speech (ElevenLabs) around a GPT-4o conversation.",
       "Twilio call routing; extracted case details saved to PostgreSQL and reported through Flask APIs.",
-      "Automatic email and CRM handoffs at the end of each call.",
+      "A router agent sends each caller to a specialist for motor accidents, premises liability, employment, harassment or medical malpractice.",
+      "An LLM normalises and validates the collected details, with an optional check against the call recording.",
+      "If the database is unavailable, the record is held and saved later, so a call is not lost.",
+      "Automatic email and CRM handoffs at the end of each call, and live transfer to an attorney or reception.",
     ],
     features: ["Real-time voice conversation", "Structured case-detail extraction", "CRM and email handoff", "Reporting APIs"],
-    stack: ["Python", "GPT-4o", "Deepgram", "ElevenLabs", "Twilio", "PostgreSQL", "Flask"],
-    pipeline: ["Call", "Speech-to-text", "GPT-4o", "Extract", "CRM handoff"],
+    stack: ["Python", "LiveKit Agents", "GPT-4o", "LangChain", "Deepgram", "ElevenLabs", "Twilio", "PostgreSQL", "Flask"],
+    pipeline: ["Call", "Router agent", "Intake agent", "Validate", "CRM handoff"],
+    caseStudy: {
+      industry: "Law firm",
+      before: "Staff handled intake calls and entered the case details by hand.",
+      transformation: "Calls are answered, routed and written up automatically. The legal team starts from a structured summary.",
+      evidence: [
+        { value: "5", label: "Case types, each with its own intake agent" },
+        { value: "Live", label: "Transfer to an attorney or reception" },
+      ],
+      note: "Call volumes and hours saved have not been documented, so none are quoted.",
+    },
     availability: "Client project · code not public",
   },
   {
@@ -279,13 +407,23 @@ export const projects: Project[] = [
     results: [{ value: "14,000+", label: "Property records unified" }],
     stack: ["Python", "FastAPI", "PostgreSQL", "AI Agents"],
     pipeline: ["Listings", "Supply", "Leads", "Score", "Dashboard"],
+    caseStudy: {
+      industry: "Real estate",
+      before: "Listings, supply and lead activity sat in separate places, so nobody could see demand across the portfolio.",
+      transformation: "One platform ranks properties by expected demand, and leadership works from the same dashboard.",
+      evidence: [
+        { value: "14,000+", label: "Property records unified" },
+        { value: "3", label: "Data sources behind each score" },
+      ],
+      note: "Effect on lettings or revenue has not been documented.",
+    },
     availability: "Client project · code not public",
   },
   {
     slug: "langchain-ai-chatbot-lab",
     title: "RAG + Agents Chatbot Lab",
     subtitle: "OpenAI and local Ollama models behind one API",
-    category: "GenAI & Agents",
+    category: "Agentic AI & LLMs",
     summary:
       "Q&A chatbots that switch between OpenAI and local open-source models via Ollama, with agents that choose between retrieval tools for multi-step questions.",
     impact:
@@ -387,5 +525,7 @@ export const projects: Project[] = [
 ];
 
 export const featuredProjects = projects.filter((p) => p.featured);
-export const otherProjects = projects.filter((p) => !p.featured);
+/** Business systems with a before and after. */
+export const clientProjects = projects.filter((p) => p.caseStudy);
+export const otherProjects = projects.filter((p) => !p.featured && !p.caseStudy);
 export const getProject = (slug: string) => projects.find((p) => p.slug === slug);

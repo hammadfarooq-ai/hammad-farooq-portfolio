@@ -1,305 +1,68 @@
-HAMMAD FAROQ — PORTFOLIO
+HAMMAD FAROOQ - PORTFOLIO
 HOSTINGER DEPLOYMENT GUIDE
 ==========================================================================
 
-This folder contains TWO packages. Use the one that matches the way you
-upload. They are NOT interchangeable.
-
-  A) Hammad-Farooq-Portfolio-Hostinger.zip          ← RECOMMENDED
-     The finished, static website (index.html, pages, images, CSS, JS,
-     fonts, favicon, sitemap, robots.txt, .htaccess). No source code.
-     Upload with FILE MANAGER into public_html. Works on every plan.
-
-  B) Hammad-Farooq-Portfolio-Hostinger-WebApp.zip
-     The Next.js source project (package.json at the top level, src/,
-     public/, configs; no node_modules, no build output).
-     Upload with hPanel "Add website → Web App → Upload your files".
-     Hostinger installs and builds it for you. Needs a plan with Node.js
-     web apps (Business or Cloud).
-
-Built for: https://hammadfarooq.net
+The site runs on Hostinger as a NODE.JS WEB APP (Next.js). Do not upload it
+as static files to public_html: the contact form needs the Node.js server.
 
 
+1. VERIFY THE DOMAIN IN RESEND (one time; email cannot work without it)
 --------------------------------------------------------------------------
-WHY YOU SAW "Unsupported framework or invalid project structure"
+ a. https://resend.com/domains -> Add domain -> hammadfarooq.net
+ b. Resend shows a few DNS records (DKIM and SPF/MX for a "send" subdomain).
+    Copy each one exactly into hPanel -> Domains -> hammadfarooq.net ->
+    DNS / Nameservers.
+ c. Do NOT change the existing Hostinger MX and SPF records on
+    hammadfarooq.net itself. They deliver mail to info@hammadfarooq.net.
+ d. Back in Resend, click Verify and wait until the status is "Verified".
+
+
+2. SET THE ENVIRONMENT VARIABLES IN HOSTINGER
 --------------------------------------------------------------------------
+hPanel -> Websites -> hammadfarooq.net -> the Node.js app's settings ->
+Environment variables:
 
-That message comes from hPanel's Web App importer ("Add website → Web App
-→ Upload your files"). That importer expects SOURCE CODE. It reads
-package.json to detect the framework (Next.js, React, Vite, Express …)
-and then runs the build itself.
+    RESEND_API_KEY      (your key, starts with re_)
+    CONTACT_TO_EMAIL    info@hammadfarooq.net
+    CONTACT_FROM_EMAIL  Portfolio Contact <contact@hammadfarooq.net>
 
-Package A has no package.json, because it's the already-built website.
-So the importer can't detect a framework and shows that error. Nothing is
-wrong with the files. They were just uploaded through the wrong door.
-
-Fix: either
-  - upload package A with File Manager into public_html (sections 2–3), or
-  - upload package B through the Web App importer (section 3B).
-
-Frameworks Hostinger's Web App importer supports (from Hostinger's docs):
-  Frontend (static output):  React, Vite, Vue.js, Angular, Svelte,
-                             Create React App, Gatsby, Parcel, Preact
-  Backend (Node server):     Next.js, Express.js, NestJS, Fastify, Hono
-  Static or server:          Astro, Nuxt.js, Nitro, SvelteKit, React Router
-  Anything else:             "Other" (you give the build/output settings)
-This portfolio is a Next.js 16 project, which is supported. Hostinger
-runs Next.js web apps in server ("standalone") mode.
+The .env file on your computer is never uploaded, so the live site only has
+the values you enter here. Never add NEXT_PUBLIC_ to these names.
 
 
+3. DEPLOY
 --------------------------------------------------------------------------
-1. WHICH HOSTINGER HOSTING TYPE YOU NEED
+Upload the source ZIP to the existing web app (or redeploy from GitHub if
+the app is connected to the repository). Build settings:
+
+    Framework:        Next.js
+    Node.js version:  22 (20.9 or newer)
+    Build script:     build
+    Output directory: .next
+    Package manager:  npm
+
+If the build log mentions Turbopack and ECONNREFUSED, set the build script
+to  build:webpack  and redeploy.
+
+
+4. CHECK THE LIVE SITE
 --------------------------------------------------------------------------
+ [ ] The home page shows the new design (use a private window).
+ [ ] /certifications/ and a project page open.
+ [ ] Send yourself a message with the contact form. "Your message has been
+     sent" means Resend accepted it. Then check that it arrives in
+     info@hammadfarooq.net (look in Spam too), and that Resend -> Emails
+     shows it as "Delivered".
 
-Package A (static, recommended): any plan with a public_html folder:
-Web / Shared Hosting (Single, Premium, Business), Cloud Hosting, or a
-WordPress plan with File Manager access. No Node.js needed. Every page is
-pre-built, and the contact form sends to info@hammadfarooq.net through a
-small PHP script (PHP is included on every Hostinger plan; see 5B).
+If the form shows an error, open the app's runtime logs in hPanel and look
+for a line starting with [contact]:
 
-Package B (Node.js web app): Business Web Hosting or Cloud Hosting, the
-plans that include "Node.js web apps" in hPanel.
-
-If you're unsure, use package A. It's faster for visitors and has
-nothing that can fail at build time.
+    RESEND_API_KEY is not set           -> step 2, then redeploy
+    domain is not verified (HTTP 403)   -> step 1
+    API key is invalid (HTTP 401)       -> create a new key in Resend
 
 
+UPDATING CONTENT
 --------------------------------------------------------------------------
-2. WHERE TO UPLOAD THE ZIP
---------------------------------------------------------------------------
-
- a. Log in to https://hpanel.hostinger.com
- b. Go to Websites → choose hammadfarooq.net → Dashboard.
-    (If the domain isn't added yet, see section 4 first.)
- c. Open "File Manager" (under Files).
- d. Open the folder:  public_html
-      Full path:  /home/<your-user>/domains/hammadfarooq.net/public_html
- e. If public_html already has files from an old site:
-      - Download a backup first if you need it (select all → Download), then
-      - delete the old files, including any default "index.php" or
-        "default.php". A leftover index.php can be shown instead of the
-        new index.html.
- f. Click "Upload" (the up-arrow icon) → File → choose
-    Hammad-Farooq-Portfolio-Hostinger.zip. Wait until the upload says 100%.
-
-
---------------------------------------------------------------------------
-3. HOW TO EXTRACT THE FILES
---------------------------------------------------------------------------
-
- a. In File Manager, inside public_html, right-click the ZIP → "Extract".
- b. When it asks for a folder, leave it as the current folder
-    (public_html). Do NOT type a new folder name.
-    The ZIP has no wrapper folder, so index.html lands directly in
-    public_html.
- c. Check that public_html now contains (among others):
-        index.html   404.html   .htaccess   favicon.ico   sitemap.xml
-        robots.txt   _next/   projects/   certificates/   brand/
-    .htaccess is a hidden file. If you don't see it, open File Manager
-    settings and turn on "Show hidden files".
- d. Delete the ZIP from public_html (right-click → Delete).
-    It's no longer needed.
-
-Alternative (FTP): unzip on your computer, then upload everything inside
-the extracted folder (including .htaccess) into public_html with FileZilla.
-Your FTP details are in hPanel → Files → FTP Accounts.
-
-
---------------------------------------------------------------------------
-3B. ALTERNATIVE: DEPLOY AS A NODE.JS WEB APP (package B)
---------------------------------------------------------------------------
-
-Use this only if you prefer hPanel's Web App flow (Business/Cloud plans).
-Don't also upload package A. Use one method per domain.
-
- a. hPanel → Websites → Add website → Web App (Node.js).
- b. Pick the domain hammadfarooq.net (or a temporary domain to test).
- c. Choose "Upload your files" and upload
-      Hammad-Farooq-Portfolio-Hostinger-WebApp.zip
-    (package.json is at the top of the ZIP, as Hostinger expects).
- d. Check the build settings Hostinger detects, and set them if needed:
-      Framework / Application type:  Next.js
-      Node.js version:               22 (20 also works)
-      Root directory:                /  (leave empty)
-      Build command / script:        build      (runs "npm run build")
-      Output directory:              .next
-      Entry file:                    (leave empty — ignored for Next.js)
-      Package manager:               npm
- e. Click Deploy. The first build takes a few minutes. Watch the build
-    log in the "Deploying" card.
- f. When it says deployed, continue with sections 4–6 (domain, SSL,
-    checks).
-
-Notes for package B:
-  - next.config.ts says output: "export" for static builds. Hostinger
-    replaces this with its own standalone server mode automatically, which
-    is expected. I tested this exact package that way: a clean install from
-    package-lock.json, then a standalone build.
-  - The .htaccess rules don't apply in this mode. Hostinger's Node.js
-    platform handles HTTPS and routing.
-  - "Node.js worker processes could not connect to Turbopack ...
-    ECONNREFUSED 127.0.0.1" → Hostinger's build sandbox blocks local
-    network connections. This package already contains the fix
-    (experimental.turbopackPluginRuntimeStrategy: "workerThreads" in
-    next.config.ts). If you saw this error, re-upload the latest
-    package B and Redeploy.
-    If it ever comes back, set Build script to  build:webpack  (it builds
-    with webpack instead of Turbopack) and Redeploy.
-  - If a build fails, open the build log, then "Redeploy". Common causes
-    are a Node version below 20 or the build timing out (15-minute
-    limit).
-
-
---------------------------------------------------------------------------
-4. HOW TO CONFIGURE THE DOMAIN
---------------------------------------------------------------------------
-
-If you bought hammadfarooq.net from Hostinger:
- - It's usually connected automatically. Check hPanel → Domains →
-   hammadfarooq.net → DNS / Nameservers. The nameservers should be
-   ns1.dns-parking.com and ns2.dns-parking.com.
-
-If the domain is registered somewhere else (GoDaddy, Namecheap, etc.):
- Option A, recommended: at your registrar, change the nameservers to
-           ns1.dns-parking.com
-           ns2.dns-parking.com
- Option B: keep the registrar's DNS and add these records:
-           A      @     →  the IP shown in hPanel → Websites → Dashboard
-           CNAME  www   →  hammadfarooq.net
- DNS changes can take from a few minutes up to 24 hours to spread.
-
-Adding the website in hPanel (if it's not there yet):
- hPanel → Websites → Add website → "Use an existing domain" →
- hammadfarooq.net → choose "Empty website / Skip" (no builder or
- WordPress). Then upload the files as in section 2.
-
-Email: info@hammadfarooq.net is your business email and is separate from
-the website. Uploading these files doesn't change any email settings or
-MX records.
-
-
---------------------------------------------------------------------------
-5. HOW TO ENABLE SSL (HTTPS)
---------------------------------------------------------------------------
-
- a. hPanel → Websites → hammadfarooq.net → Security → SSL
-    (or the top-level "SSL" menu).
- b. If the free SSL isn't active, click "Install SSL" / "Setup" for
-    hammadfarooq.net and for www.hammadfarooq.net.
-    Activation normally takes 5–30 minutes once DNS points to Hostinger.
- c. When SSL shows "Active", the included .htaccess sends every visitor
-    to https://hammadfarooq.net automatically. It also redirects
-    www → the bare domain and http → https.
-    (You can also turn on "Force HTTPS" in hPanel. Both together are fine.)
-
-
---------------------------------------------------------------------------
-5B. CONTACT FORM (RESEND)
---------------------------------------------------------------------------
-
-The contact form posts to /api/contact.php (included in package A),
-which sends the message to info@hammadfarooq.net through Resend.
-The Resend API key is NOT in the ZIP. It lives in a separate file that
-you upload once, outside public_html, where no visitor can reach it.
-
- a. Verify the sending domain in Resend (one time):
-    https://resend.com/domains → Add domain → hammadfarooq.net.
-    Add the DNS records Resend shows in hPanel → Domains →
-    hammadfarooq.net → DNS / Nameservers, then click "Verify" in Resend.
-    They add sending permission for Resend and don't affect your
-    existing mailbox or MX records.
- b. On your computer, put the key in the project's .env file
-    (RESEND_API_KEY=re_…), then run:
-        npm run contact-config
-    This writes deployment/contact-config.php.
- c. In hPanel File Manager, go ONE LEVEL ABOVE public_html:
-        /home/<your-user>/domains/hammadfarooq.net/
-    and upload contact-config.php there (next to public_html, not inside it).
- d. Test: send a message from the live site's contact form. It should
-    show "Thanks, your message is on its way", and the email arrives in
-    info@hammadfarooq.net. "Reply" answers the visitor directly.
-
-If the form says the message couldn't be sent:
-  - Check that contact-config.php is in the folder above public_html.
-  - Check that the domain shows "Verified" in Resend. Until it does,
-    either wait, or set CONTACT_FROM_EMAIL=onboarding@resend.dev in .env
-    (Resend then only delivers to your Resend account's own email address).
-    Re-run step b and re-upload after changing .env.
-  - hPanel → Advanced → PHP error logs show the reason Resend gave.
-  - Visitors always get a "Send it with your email app instead" button,
-    so no message is lost while you fix it.
-To change the key later: edit .env, run step b, re-upload contact-config.php.
-Package B (Node.js web app) doesn't run PHP; there the form falls back to
-the email-app button.
-
-
---------------------------------------------------------------------------
-6. HOW TO VERIFY THE WEBSITE AFTER DEPLOYMENT
---------------------------------------------------------------------------
-
-Open each address. Use a private/incognito window so cached files don't
-mislead you.
-
-  [ ] https://hammadfarooq.net/                    home page, portrait in hero
-  [ ] http://hammadfarooq.net/                     should jump to https://
-  [ ] https://www.hammadfarooq.net/                should jump to the bare domain
-  [ ] https://hammadfarooq.net/projects/the-archive/   a case-study page
-  [ ] https://hammadfarooq.net/projects/the-archive    adds the trailing slash
-  [ ] https://hammadfarooq.net/certifications/     the full certificate gallery
-  [ ] https://hammadfarooq.net/does-not-exist      shows the custom 404 page
-  [ ] https://hammadfarooq.net/sitemap.xml  and  /robots.txt
-  [ ] The browser tab shows the portrait favicon (if the old icon shows,
-      press Ctrl+F5 or open a private window, because browsers cache
-      favicons hard)
-
-On the page itself:
-  [ ] Theme button (sun/moon, top right) switches light/dark. Reload the
-      page and the choice is remembered.
-  [ ] The "Menu" button on a phone opens the full-screen navigation.
-  [ ] "View résumé" opens your résumé on Google Drive in a new tab.
-  [ ] "Hire me" and "Start a project" jump to the contact form and pick
-      the matching topic.
-  [ ] "Send message" shows "Thanks, your message is on its way", and the
-      email arrives in info@hammadfarooq.net (see section 5B).
-  [ ] "View all certifications" (home page, Certifications section) opens
-      /certifications/. Click a certificate there → the viewer opens →
-      "Verify with …" and "Open original PDF" both work.
-  [ ] In "Selected work", "Show all 11 projects" expands the project list.
-  [ ] Share preview: paste https://hammadfarooq.net into
-      https://www.opengraph.xyz or the LinkedIn Post Inspector
-      (https://www.linkedin.com/post-inspector/) to see the share card.
-
-Optional, after go-live:
-  - Google Search Console → add the property hammadfarooq.net → submit
-    https://hammadfarooq.net/sitemap.xml
-
-
---------------------------------------------------------------------------
-UPDATING THE SITE LATER
---------------------------------------------------------------------------
-
-(The steps below are for package A. For package B, re-upload a fresh
-source ZIP through the Web App and redeploy.)
-
-All text lives in the source project under src/content/ (site.ts,
-projects.ts, experience.ts, services.ts, credentials.ts …). After editing:
-
-    npm run build
-
-This regenerates the "out" folder. Then upload the contents of "out"
-into public_html again, replacing the old files, or zip them the same way.
-If you ever host the site on a different domain, set the environment
-variable NEXT_PUBLIC_SITE_URL=https://your-domain before building, so
-canonical links, the sitemap and share images use the right address.
-
-Troubleshooting
-  - Old site or "Coming soon" page still shows → remove leftover
-    index.php / default.php from public_html, then clear the browser cache.
-  - Pages show without styling → the _next folder didn't upload or
-    extract. Re-extract the ZIP into public_html.
-  - "Unsupported framework or invalid project structure" → package A was
-    uploaded through the Web App importer. Use File Manager instead
-    (sections 2–3), or upload package B to the Web App.
-  - 403 Forbidden on the home page → index.html isn't directly inside
-    public_html (it was extracted into a sub-folder). Move the files up
-    one level.
+Most text lives in src/content/. After editing, run "npm run build" to
+check it, then deploy again as in step 3.

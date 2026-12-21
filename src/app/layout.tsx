@@ -19,8 +19,9 @@ const instrument = Instrument_Serif({
   style: "italic",
   variable: "--font-instrument",
   display: "swap",
+  preload: false,
 });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
 
 /**
  * Runs before first paint: saved choice → OS preference. Prevents a flash of the wrong theme.
@@ -37,15 +38,17 @@ export const metadata: Metadata = {
   creator: site.name,
   keywords: [
     "Hammad Farooq",
-    "Hammad Farooq Data Scientist",
-    "Hammad Farooq AI Engineer",
-    "Data Scientist portfolio",
     "AI/ML Engineer",
+    "Agentic AI Engineer",
     "Generative AI Engineer",
-    "RAG developer",
-    "Agentic AI engineer",
-    "LLM engineer",
-    "Machine learning engineer Pakistan",
+    "LLM Engineer",
+    "RAG Engineer",
+    "Multi-Agent Systems",
+    "AI Safety",
+    "LLM Evaluation",
+    "AGI Research",
+    "Data Scientist",
+    "AI Automation Consultant",
   ],
   alternates: { canonical: "/" },
   openGraph: {
