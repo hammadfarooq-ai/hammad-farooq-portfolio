@@ -9,13 +9,10 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "build:webpack": "next build --webpack",
-    "contact-config": "node scripts/make-contact-config.mjs"
+    "build:webpack": "next build --webpack"
   },
   "dependencies": {
-    "clsx": "^2.1.1",
     "lucide-react": "^1.89.0",
-    "motion": "^15.0.2",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

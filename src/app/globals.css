@@ -18,11 +18,11 @@
   --color-fg: #16130f;
   --color-fg-2: #38332c;
   --color-muted: #675f55;
-  --color-faint: #958d81;
+  --color-faint: #6b6358;
   --color-line: rgb(22 19 15 / 0.1);
   --color-line-strong: rgb(22 19 15 / 0.2);
   --color-accent: #b53c0c;
-  --color-accent-bright: #ea5a1f;
+  --color-accent-bright: #c9450f;
   --color-accent-ink: #fff8f1;
   --color-accent-soft: rgb(181 60 12 / 0.08);
 
@@ -32,11 +32,6 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --animate-marquee: marquee 48s linear infinite;
-  @keyframes marquee {
-    to { transform: translateX(-50%); }
-  }
 }
 
 :root {
@@ -56,7 +51,7 @@
   --color-fg: #f1ece3;
   --color-fg-2: #d2cbbf;
   --color-muted: #a09a8e;
-  --color-faint: #6f695f;
+  --color-faint: #989185;
   --color-line: rgb(241 236 227 / 0.09);
   --color-line-strong: rgb(241 236 227 / 0.19);
   --color-accent: #ff7a45;
@@ -89,7 +84,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 4rem;
     -webkit-text-size-adjust: 100%;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -151,9 +146,9 @@
 
   /* Vertical rhythm shared by every home-page section. */
   .section {
-    padding-block: 4.5rem;
+    padding-block: 3.5rem;
   }
-  @media (min-width: 768px) { .section { padding-block: 6.5rem; } }
+  @media (min-width: 768px) { .section { padding-block: 5rem; } }
 
   /* Display type: Bricolage Grotesque with optical sizing. */
   .display {
@@ -194,11 +189,9 @@
     position: relative;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
-    border-radius: 1.5rem;
+    border-radius: 1.25rem;
     box-shadow: var(--shadow-card);
   }
-
-  .rule { border-color: var(--color-line); }
 
   /* Buttons */
   .btn {
@@ -263,18 +256,88 @@
 
   .field {
     width: 100%;
-    border: 0;
-    border-bottom: 1px solid var(--color-line-strong);
-    background: transparent;
-    padding: 0.85rem 0;
+    margin-top: 0.4rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 0.75rem;
+    background: var(--color-bg);
+    padding: 0.7rem 0.9rem;
     color: var(--color-fg);
-    font-size: 1.05rem;
+    font-size: 1rem;
     transition: border-color 0.3s;
   }
+  .field[aria-invalid="true"] { border-color: var(--color-accent); }
   .field::placeholder { color: var(--color-faint); }
-  .field:focus { outline: none; border-color: var(--color-accent); }
+  .field:focus { outline: 2px solid var(--color-accent); outline-offset: -1px; border-color: transparent; }
+
+  /* Entrance on load (hero, mobile menu) and on scroll. CSS only, so content never waits for JavaScript. */
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise 0.7s var(--ease-out-expo) both; }
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 14%;
+      }
+    }
+  }
+
+  /* Row that scrolls sideways, with the scrollbar hidden (buttons or swipe move it). */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
+/*
+ * Phones: long stacks of cards become a sideways, snapping row with the next card peeking in.
+ * Unlayered on purpose, so it wins over the grid utilities used from 640px up.
+ */
+@media (max-width: 639.98px) {
+  .swipe,
+  .swipe-2 {
+    position: relative; /* keeps visually hidden labels inside the scroller */
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    grid-template-columns: none;
+    gap: 0.75rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .swipe::-webkit-scrollbar,
+  .swipe-2::-webkit-scrollbar { display: none; }
+  .swipe-2 { grid-template-rows: auto auto; }
+  .swipe > *,
+  .swipe-2 > * { scroll-snap-align: start; min-width: 0; }
+}
+
+/* Tablets: the same row for large cards that would otherwise stack one per line. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .swipe-lg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78%, 34rem);
+    gap: 1rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .swipe-lg::-webkit-scrollbar { display: none; }
+  .swipe-lg > * { scroll-snap-align: start; min-width: 0; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .swipe-lg { margin-inline: -2.5rem; padding-inline: 2.5rem; scroll-padding-inline: 2.5rem; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
 @keyframes dash {
   to { stroke-dashoffset: -32; }
 }

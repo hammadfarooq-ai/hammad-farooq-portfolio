@@ -3,7 +3,7 @@
  * credential IDs are copied from the certificates themselves; nothing is inferred.
  */
 
-export type CertCategory = "AI & Generative AI" | "Machine Learning" | "Data Science & Analytics" | "Engineering & Cloud";
+export type CertCategory = "AI & Generative AI" | "Machine Learning" | "Data Science & Analytics" | "Statistics & Mathematics" | "Software Engineering";
 
 export type Certificate = {
   slug: string;
@@ -236,7 +236,7 @@ export const certificates: Certificate[] = [
     platform: "Coursera",
     date: "Jul 2025",
     iso: "2025-07-13",
-    category: "Data Science & Analytics",
+    category: "Statistics & Mathematics",
     kind: "Specialization",
     courses: 3,
     credentialId: "AXVDK22Y3XT4",
@@ -264,7 +264,7 @@ export const certificates: Certificate[] = [
     platform: "Coursera",
     date: "Dec 2025",
     iso: "2025-12-13",
-    category: "Engineering & Cloud",
+    category: "Software Engineering",
     kind: "Specialization",
     courses: 10,
     credentialId: "PXTWJ1UE9Y6P",
@@ -278,7 +278,7 @@ export const certificates: Certificate[] = [
     platform: "Coursera",
     date: "Oct 2025",
     iso: "2025-10-25",
-    category: "Engineering & Cloud",
+    category: "Software Engineering",
     kind: "Specialization",
     courses: 6,
     credentialId: "HN9B3LO6EL56",
@@ -301,7 +301,7 @@ export const certificates: Certificate[] = [
   },
 ];
 
-export const certCategories: CertCategory[] = ["AI & Generative AI", "Machine Learning", "Data Science & Analytics", "Engineering & Cloud"];
+export const certCategories: CertCategory[] = ["AI & Generative AI", "Machine Learning", "Data Science & Analytics", "Statistics & Mathematics", "Software Engineering"];
 
 /** Additional verified learning, shown as a compact list. */
 export type ArchiveItem = { title: string; issuer: string; date: string; verifyUrl?: string; credentialId?: string };
@@ -344,8 +344,13 @@ export const archive: ArchiveItem[] = [
   { title: "Agentic Workflows", issuer: "Sololearn", date: "Jan 2026", credentialId: "CC-RAEKIN8H" },
   { title: "Bias Detection and Mitigation in AI Systems", issuer: "Sololearn", date: "Dec 2025", credentialId: "CC-NFKLNT2V" },
   { title: "Generative AI in Practice", issuer: "Sololearn", date: "Jul 2025", credentialId: "CC-4LXDW5HD" },
+  { title: "Understanding Research Methods", issuer: "University of London & SOAS · Coursera", date: "Jul 2025", verifyUrl: "https://coursera.org/verify/6FFGLQJUC402" },
+  { title: "Statistical Analysis of Data for Researchers", issuer: "Higher Education Commission, Pakistan · Coursera", date: "Jul 2025", verifyUrl: "https://coursera.org/verify/PCIZVPFULPYD" },
+  { title: "How to Write a Research Paper", issuer: "Higher Education Commission, Pakistan · Coursera", date: "Oct 2025", verifyUrl: "https://coursera.org/verify/IVUJIZGOG3B0" },
+  { title: "Ethical AI Foundations", issuer: "Sololearn", date: "Feb 2025", credentialId: "CC-KAAEBYKD" },
+  { title: "AI-Powered A/B Testing", issuer: "Sololearn", date: "Jun 2025", credentialId: "CC-7M78US22" },
   { title: "Prompt Engineering", issuer: "Sololearn", date: "Jun 2025", credentialId: "CC-PC8SLRGN" },
 ];
 
 /** Number of certificate files in Hammad's archive (D:\Certificates). */
-export const totalCredentials = 160;
+export const totalCredentials = 157;

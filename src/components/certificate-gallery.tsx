@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight, BadgeCheck, ChevronDown, ChevronLeft, ChevronRight, FileText, X } from "lucide-react";
 import { archive, certCategories, certificates, type CertCategory, type Certificate } from "@/content/credentials";
 import { Reveal } from "./reveal";
@@ -72,23 +71,13 @@ export function CertificateGallery() {
           })}
         </div>
 
-        <motion.ul layout className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <AnimatePresence mode="popLayout" initial={false}>
+        <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((c, i) => (
-              <motion.li
-                key={c.slug}
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="list-none"
-              >
+              <li key={c.slug} className="list-none">
                 <CertCard cert={c} onOpen={(el) => open(i, el)} />
-              </motion.li>
+              </li>
             ))}
-          </AnimatePresence>
-        </motion.ul>
+        </ul>
 
         <Reveal className="mt-16">
           <details className="group border-y border-line">

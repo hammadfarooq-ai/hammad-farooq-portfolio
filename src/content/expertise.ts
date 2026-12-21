@@ -18,7 +18,7 @@ export const skillGroups: SkillGroup[] = [
     id: "ml",
     title: "Machine Learning & Deep Learning",
     blurb: "From gradient boosting to transformers, validated properly.",
-    skills: ["scikit-learn", "XGBoost", "LightGBM", "Random Forest", "PyTorch", "TensorFlow / Keras", "CNNs", "Vision Transformers", "Transfer learning", "Time-series (ARIMA)", "Optuna", "Ensembling & stacking"],
+    skills: ["scikit-learn", "XGBoost", "LightGBM", "Random Forest", "PyTorch", "TensorFlow / Keras", "CNNs", "Vision Transformers", "Transfer learning", "Text classification", "Recommendation systems", "Time-series (ARIMA)", "Optuna", "Ensembling & stacking"],
   },
   {
     id: "genai",
@@ -28,15 +28,15 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     id: "rag",
-    title: "RAG & Agentic AI",
+    title: "Agentic AI & RAG",
     blurb: "Grounded retrieval and agents that know when to refuse.",
-    skills: ["RAG pipelines", "Hybrid search", "Embeddings & chunking", "FAISS", "Chroma", "PostgreSQL full-text", "LangChain", "LangServe", "Tool / function calling", "Multi-agent workflows", "Agent memory", "LLM evals & guardrails"],
+    skills: ["RAG pipelines", "Hybrid search", "Embeddings & chunking", "FAISS", "Chroma", "PostgreSQL full-text", "LangChain", "LangServe", "Tool / function calling", "Multi-agent workflows", "Agent memory", "MCP", "Voice agents"],
   },
   {
-    id: "nlp",
-    title: "NLP & Recommendation Systems",
-    blurb: "Language, retrieval and ranking problems.",
-    skills: ["Text classification", "Machine translation", "Transformer fine-tuning", "Legal information retrieval", "Entailment checks", "Recommendation systems", "Precedent ranking"],
+    id: "safety",
+    title: "AI Evaluation & Safety",
+    blurb: "Finding out how a system fails before users do.",
+    skills: ["LLM evals", "Guardrail testing", "Adversarial inputs", "Entailment checks", "Citation verification", "Refusal & abstention", "Human approval gates", "Audit logging", "Agent evaluation tasks", "Leakage tests", "Bias & false-positive analysis"],
   },
   {
     id: "data",

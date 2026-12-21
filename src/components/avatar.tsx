@@ -23,11 +23,11 @@ export function Avatar({
       }}
     >
       <Image
-        src="/brand/avatar.png"
+        src="/brand/avatar-128.webp"
         alt=""
         aria-hidden
-        width={192}
-        height={192}
+        width={128}
+        height={128}
         priority={priority}
         sizes={`${size * 2}px`}
         className="absolute inset-x-0 bottom-0 mx-auto h-[96%] w-auto max-w-none object-contain object-bottom"

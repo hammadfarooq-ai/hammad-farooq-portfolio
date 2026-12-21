@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import { Reveal } from "./reveal";
 
-/**
- * Editorial section opener: a small numbered label on the left rail,
- * a large display headline and optional standfirst on the right.
- */
+/** Section opener: numbered label and headline, with the intro (and optional extra) alongside on wide screens. */
 export function SectionHead({
   num,
   label,
@@ -21,26 +18,22 @@ export function SectionHead({
   aside?: ReactNode;
 }) {
   return (
-    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-12">
-      <Reveal className="lg:col-span-3">
-        <p className="flex items-center gap-3 pt-2">
+    <Reveal className="grid items-end gap-x-10 gap-y-4 lg:grid-cols-12">
+      <div className="lg:col-span-6">
+        <p className="flex items-center gap-3">
           <span className="label-num">({num})</span>
           <span className="label">{label}</span>
         </p>
-      </Reveal>
-      <div className="lg:col-span-9">
-        <Reveal>
-          <h2 id={id} className="display max-w-[16ch] text-[clamp(2.6rem,6.2vw,5.6rem)] text-fg">
-            {title}
-          </h2>
-        </Reveal>
-        {(intro || aside) && (
-          <Reveal delay={0.08} className="mt-7 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            {intro && <p className="lead max-w-[38rem]">{intro}</p>}
-            {aside}
-          </Reveal>
-        )}
+        <h2 id={id} className="display mt-3 text-[clamp(2.1rem,4vw,3.35rem)] !leading-[1.02] text-fg">
+          {title}
+        </h2>
       </div>
-    </div>
+      {(intro || aside) && (
+        <div className="flex flex-col items-start gap-4 lg:col-span-6 lg:items-end">
+          {intro && <p className="max-w-[34rem] leading-relaxed text-muted lg:text-right">{intro}</p>}
+          {aside}
+        </div>
+      )}
+    </Reveal>
   );
 }

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";
-export const alt = "Hammad Farooq — Data Scientist, AI/ML & Generative AI Engineer";
+export const alt = "Hammad Farooq, AI/ML Engineer: agentic AI, LLM systems and AI safety evaluation";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,13 +18,13 @@ export default async function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "64px 0 64px 72px", flex: 1 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 22, color: "#38332c" }}>
             <div style={{ width: 12, height: 12, borderRadius: 9999, background: "#b53c0c" }} />
-            Open to remote roles & freelance projects
+            Open to remote roles, consulting & research
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 112, fontWeight: 700, letterSpacing: -6, lineHeight: 0.9 }}>Hammad</div>
             <div style={{ fontSize: 112, fontWeight: 700, letterSpacing: -6, lineHeight: 0.9 }}>Farooq</div>
             <div style={{ fontSize: 32, marginTop: 28, color: "#38332c", lineHeight: 1.25, maxWidth: 560 }}>
-              Data Scientist & AI/ML Engineer — RAG, LLM agents, predictive models.
+              AI/ML Engineer. Agentic AI, LLM systems and AI safety research.
             </div>
           </div>
           <div style={{ display: "flex", gap: 28, fontSize: 21, color: "#675f55" }}>

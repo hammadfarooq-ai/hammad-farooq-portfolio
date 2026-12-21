@@ -19,13 +19,13 @@ export const services: Service[] = [
     title: "AI agents & automation",
     outcome: "Hand repetitive, multi-step work to agents and workflows that use your tools — and know when to stop and refuse.",
     deliverables: ["Tool-using LLM agents", "CRM, email & messaging integrations", "Guardrails and audit logs"],
-    proof: "Voice Legal Intake · Northern News Monitor",
+    proof: "Voice Legal Intake · SupplierGuard",
   },
   {
     title: "Generative AI product features",
     outcome: "Ship LLM features inside your product — summaries, Q&A, extraction — with evaluation so quality doesn’t drift.",
     deliverables: ["OpenAI, Claude, Azure OpenAI or local models", "Prompt & context design", "Evals before and after launch"],
-    proof: "Parley · AI Data Analyst",
+    proof: "Drawing to BOM · Parley",
   },
   {
     title: "Predictive analytics & forecasting",
